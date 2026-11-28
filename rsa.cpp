@@ -84,18 +84,18 @@ uint64 mod_inverse(uint64 a, uint64 m) {
     return (uint64)r;
 }
 
-// // B5: trial division.
-// bool is_prime(uint64 n) {
-//     if (n < 2) {
-//         return false;
-//     }
-//     for (uint64 d = 2; d <= n / d; d++) {
-//         if (n % d == 0) {
-//             return false;
-//         }
-//     }
-//     return true;
-// }
+// B5: trial division.
+bool is_prime(uint64 n) {
+    if (n < 2) {
+        return false;
+    }
+    for (uint64 d = 2; d <= n / d; d++) {
+        if (n % d == 0) {
+            return false;
+        }
+    }
+    return true;
+}
 
 // B6
 void generate_keys(uint64 p, uint64 q, uint64 e, uint64 &n, uint64 &d) {
