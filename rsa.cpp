@@ -34,15 +34,15 @@ uint64 mod_exp(uint64 b, uint64 n, uint64 m) {
     return x;
 }
 
-// // B2: Euclidean algorithm.
-// uint64 gcd(uint64 a, uint64 b) {
-//     while (b != 0) {
-//         uint64 r = a % b;
-//         a = b;
-//         b = r;
-//     }
-//     return a;
-// }
+// B2: Euclidean algorithm.
+uint64 gcd(uint64 a, uint64 b) {
+    while (b != 0) {
+        uint64 r = a % b;
+        a = b;
+        b = r;
+    }
+    return a;
+}
 
 // B3: divide forward, substitute backward.
 long long extended_gcd(long long a, long long b, long long &s, long long &t) {
