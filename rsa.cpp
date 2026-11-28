@@ -172,35 +172,35 @@ std::string encrypt_text(const std::string &text, uint64 n, uint64 e) {
     return out;
 }
 
-// std::string decrypt_text(const std::string &blocks, uint64 n, uint64 d) {
-//     int k = block_size(n);
-//     std::string result;
-//     uint64 num = 0;
-//     bool have_digits = false;
-//     for (size_t i = 0; i <= blocks.size(); i++) {
-//         bool at_end = (i == blocks.size());
-//         char c = at_end ? ' ' : blocks[i];
-//         if (c >= '0' && c <= '9') {
-//             num = num * 10 + (uint64)(c - '0');
-//             have_digits = true;
-//         } 
-//         else if (c == ' ' || at_end) {
-//             if (have_digits) {
-//                 uint64 M = decrypt(num, n, d);
-//                 std::string group(k, 'A');
-//                 for (int j = k - 1; j >= 0; j--) {
-//                     uint64 v = M % 100;
-//                     M = M / 100;
-//                     if (v > 25) {
-//                         throw std::invalid_argument("invalid block: wrong key?");
-//                     }
-//                     group[j] = (char)('A' + v);
-//                 }
-//                 result += group;
-//             }
-//             num = 0;
-//             have_digits = false;
-//         }
-//     }
-//     return result;
-// }
+std::string decrypt_text(const std::string &blocks, uint64 n, uint64 d) {
+    int k = block_size(n);
+    std::string result;
+    uint64 num = 0;
+    bool have_digits = false;
+    for (size_t i = 0; i <= blocks.size(); i++) {
+        bool at_end = (i == blocks.size());
+        char c = at_end ? ' ' : blocks[i];
+        if (c >= '0' && c <= '9') {
+            num = num * 10 + (uint64)(c - '0');
+            have_digits = true;
+        } 
+        else if (c == ' ' || at_end) {
+            if (have_digits) {
+                uint64 M = decrypt(num, n, d);
+                std::string group(k, 'A');
+                for (int j = k - 1; j >= 0; j--) {
+                    uint64 v = M % 100;
+                    M = M / 100;
+                    if (v > 25) {
+                        throw std::invalid_argument("invalid block: wrong key?");
+                    }
+                    group[j] = (char)('A' + v);
+                }
+                result += group;
+            }
+            num = 0;
+            have_digits = false;
+        }
+    }
+    return result;
+}
