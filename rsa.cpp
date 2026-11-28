@@ -146,31 +146,31 @@ int block_size(uint64 n) {
     return k;
 }
 
-// // B8
-// std::string encrypt_text(const std::string &text, uint64 n, uint64 e) {
-//     int k = block_size(n);
-//     std::string letters;
-//     for (size_t i = 0; i < text.size(); i++) {
-//         unsigned char c = (unsigned char)text[i];
-//         if (std::isalpha(c)) {
-//             letters += (char)std::toupper(c);
-//         }
-//     }
-//     while (letters.size() % (size_t)k != 0) letters += 'X';
+// B8
+std::string encrypt_text(const std::string &text, uint64 n, uint64 e) {
+    int k = block_size(n);
+    std::string letters;
+    for (size_t i = 0; i < text.size(); i++) {
+        unsigned char c = (unsigned char)text[i];
+        if (std::isalpha(c)) {
+            letters += (char)std::toupper(c);
+        }
+    }
+    while (letters.size() % (size_t)k != 0) letters += 'X';
 
-//     size_t width = std::to_string(n).length();
-//     std::string out;
-//     for (size_t i = 0; i < letters.size(); i += (size_t)k) {
-//         uint64 M = 0;
-//         for (int j = 0; j < k; j++) M = M * 100 + (uint64)(letters[i + j] - 'A');
-//         uint64 C = encrypt(M, n, e);
-//         std::string s = std::to_string(C);
-//         while (s.length() < width) s = "0" + s;
-//         if (!out.empty()) out += " ";
-//         out += s;
-//     }
-//     return out;
-// }
+    size_t width = std::to_string(n).length();
+    std::string out;
+    for (size_t i = 0; i < letters.size(); i += (size_t)k) {
+        uint64 M = 0;
+        for (int j = 0; j < k; j++) M = M * 100 + (uint64)(letters[i + j] - 'A');
+        uint64 C = encrypt(M, n, e);
+        std::string s = std::to_string(C);
+        while (s.length() < width) s = "0" + s;
+        if (!out.empty()) out += " ";
+        out += s;
+    }
+    return out;
+}
 
 // std::string decrypt_text(const std::string &blocks, uint64 n, uint64 d) {
 //     int k = block_size(n);
