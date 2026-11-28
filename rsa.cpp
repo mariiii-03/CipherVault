@@ -19,20 +19,20 @@ uint64 mul_mod(uint64 a, uint64 b, uint64 m) {
     return result;
 }
 
-// // B1: b^n mod m (Rosen Algorithm 5)
-// uint64 mod_exp(uint64 b, uint64 n, uint64 m) {
-//     if (m == 0) {
-//         throw std::invalid_argument("modulus is zero");
-//     }
-//     uint64 x = 1 % m;
-//     uint64 power = b % m;
-//     while (n > 0) {
-//         if (n % 2 == 1) x = mul_mod(x, power, m);
-//         power = mul_mod(power, power, m);
-//         n = n / 2;
-//     }
-//     return x;
-// }
+// B1: b^n mod m (Rosen Algorithm 5)
+uint64 mod_exp(uint64 b, uint64 n, uint64 m) {
+    if (m == 0) {
+        throw std::invalid_argument("modulus is zero");
+    }
+    uint64 x = 1 % m;
+    uint64 power = b % m;
+    while (n > 0) {
+        if (n % 2 == 1) x = mul_mod(x, power, m);
+        power = mul_mod(power, power, m);
+        n = n / 2;
+    }
+    return x;
+}
 
 // // B2: Euclidean algorithm.
 // uint64 gcd(uint64 a, uint64 b) {
