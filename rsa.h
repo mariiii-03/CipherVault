@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <vector>
 #include <stdexcept>
 
 typedef unsigned long long uint64; // 64 bits
@@ -14,5 +15,7 @@ void generate_keys(uint64 p, uint64 q, uint64 e,uint64 &n, uint64 &d);
 uint64 encrypt(uint64 M, uint64 n, uint64 e);                 
 uint64 decrypt(uint64 C, uint64 n, uint64 d);                 
 int block_size(uint64 n);                                     
+std::string clean_text(const std::string &text);              
+std::vector<uint64> text_blocks(const std::string &text, uint64 n); 
 std::string encrypt_text(const std::string &text, uint64 n, uint64 e); 
 std::string decrypt_text(const std::string &blocks, uint64 n, uint64 d); 
