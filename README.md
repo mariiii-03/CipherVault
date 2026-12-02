@@ -1,7 +1,7 @@
 # RSA Project — Discrete Structures, Fall 2026
 
-Files: `rsa.h`, `rsa.cpp` (B0–B8), `test_rsa.cpp` (B9), `demo.cpp` (B9), `break_key.cpp` (B10),
-`computations.pdf` (Part A, handwritten scan).
+Files: `rsa.h`, `rsa.cpp` (B0–B8), `test_rsa.cpp` (B9), `demo.cpp` (B9), `break_key.cpp` (B10).
+Part A (handwritten computations) is submitted separately.
 
 Only `+ - * / %` are used on integers; no `__int128`, `pow`, or big-number/crypto libraries.
 
@@ -15,6 +15,23 @@ Only `+ - * / %` are used on integers; no `__int128`, `pow`, or big-number/crypt
 
     g++ -std=c++17 -O2 rsa.cpp break_key.cpp -o break_key
     ./break_key
+
+## Web UI
+
+Open `web/index.html` for the landing page, or `web/app.html` for the tool. The
+tool runs the real `rsa.cpp`: it is compiled to WebAssembly with Emscripten and
+loaded from `web/rsa-wasm.js`, so the browser executes the same B0–B8 code as the
+command-line programs. No server is needed; the module is inlined in that file.
+
+`rsa-wasm.js` is prebuilt. To rebuild it after changing `rsa.cpp`:
+
+    source /path/to/emsdk/emsdk_env.sh
+    cd web
+    ./build-wasm.sh
+
+Inputs are limited to the 64-bit range that `rsa.cpp` supports, and the same
+guards apply as on the command line. Bricolage Grotesque and Space Mono load from
+Google Fonts; without internet the page falls back to system fonts.
 
 ## Demo run
 

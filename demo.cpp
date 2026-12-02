@@ -1,7 +1,7 @@
 #include "rsa.h"
-#include <cctype>
 #include <iostream>
 #include <string>
+#include <vector>
 using namespace std;
 
 int main() {
@@ -34,41 +34,34 @@ int main() {
     cout << "Block size: " << k << " letters\n";
 
     std::string line;
-    std::getline(std::cin, line);          // baaki line ko khatam krdo
+    std::getline(std::cin, line);          // discard the rest of the input line
     std::cout << "Message: ";
     std::getline(std::cin, line);
 
-    // cleaned message (letters only, upper case, padded with X)
-    std::string cleaned;
-    for (size_t i = 0; i < line.size(); i++) {
-        unsigned char c = (unsigned char)line[i];
-        if (std::isalpha(c)) {
-            cleaned += (char)std::toupper(c);
-        }
-    }
+    // cleaned message (letters only, upper case)
+    std::string cleaned = clean_text(line);
     cout << "Cleaned: " << cleaned << endl;
 
-    std::string padded = cleaned;
-
-    while (padded.size() % (size_t)k != 0) {
-        padded += 'X';
-    }
-
+    std::vector<uint64> blocks = text_blocks(line, n);
     cout << "Plaintext blocks:";
-
-    for (size_t i = 0; i < padded.size(); i += (size_t)k) {
-        uint64 M = 0;
-        for (int j = 0; j < k; j++) {
-            M = M * 100 + (uint64)(padded[i + j] - 'A');
-        }
-        cout << " " << M;
+    for (size_t i = 0; i < blocks.size(); i++) {
+        cout << " " << blocks[i];
     }
     cout << endl;
 
     std::string cipher = encrypt_text(line, n, e);
 
     cout << "Ciphertext: " << cipher << "\n";
-    cout << "Decrypted: " << decrypt_text(cipher, n, d) << endl;
+
+    // decrypt_text returns the padded blocks, so drop the padding added above.
+    std::string decrypted = decrypt_text(cipher, n, d);
+    size_t pad = (cleaned.size() % (size_t)k == 0)
+                     ? 0
+                     : (size_t)k - (cleaned.size() % (size_t)k);
+    if (pad <= decrypted.size()) {
+        decrypted.resize(decrypted.size() - pad);
+    }
+    cout << "Decrypted: " << decrypted << endl;
     
     return 0;
 }
