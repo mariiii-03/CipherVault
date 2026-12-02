@@ -164,7 +164,9 @@ int block_size(uint64 n) {
     int k = 1;
     while (k < 9) {
         uint64 next = z * 100 + 25;
-        if (next >= n) break;
+        if (next >= n) {
+            break;
+        }
         z = next;
         k++;
     }

@@ -55,9 +55,7 @@ int main() {
 
     // decrypt_text returns the padded blocks, so drop the padding added above.
     std::string decrypted = decrypt_text(cipher, n, d);
-    size_t pad = (cleaned.size() % (size_t)k == 0)
-                     ? 0
-                     : (size_t)k - (cleaned.size() % (size_t)k);
+    size_t pad = (cleaned.size() % (size_t)k == 0) ? 0 : (size_t)k - (cleaned.size() % (size_t)k);
     if (pad <= decrypted.size()) {
         decrypted.resize(decrypted.size() - pad);
     }

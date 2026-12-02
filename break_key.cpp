@@ -1,6 +1,7 @@
 // break_key.cpp - break the toy key by trial division.
 #include "rsa.h"
 #include <iostream>
+using namespace std;
 
 int main() {
     uint64 n = 1000036000099ULL;
@@ -14,10 +15,10 @@ int main() {
     uint64 phi = (p - 1) * (q - 1);
     uint64 d = mod_inverse(e, phi);
 
-    std::cout << "p = " << p << "\n";
-    std::cout << "q = " << q << "\n";
-    std::cout << "phi = " << phi << "\n";
-    std::cout << "private key d = " << d << "\n";
-    std::cout << "message: " << decrypt_text(cipher, n, d) << "\n";
+    cout << "p = " << p << endl;
+    cout << "q = " << q << endl;
+    cout << "phi = " << phi << endl;
+    cout << "private key d = " << d << endl;
+    cout << "message: " << decrypt_text(cipher, n, d) << endl;
     return 0;
 }
