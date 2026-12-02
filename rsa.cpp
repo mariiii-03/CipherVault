@@ -1,9 +1,12 @@
 #include "rsa.h"
 #include <cctype>
+#include <limits>
 #include <vector>
 using namespace std;
 
-// B0: (a*b) mod m 
+// B0: (a*b) mod m, using only + - * / %.
+// When m is close to 2^64, (x + y) can wrap before the "% m", so reduce the
+// sum by conditional subtraction instead of taking it modulo m.
 uint64 mul_mod(uint64 a, uint64 b, uint64 m) {
     if (m == 0) {
         throw std::invalid_argument("modulus is zero");
@@ -12,8 +15,10 @@ uint64 mul_mod(uint64 a, uint64 b, uint64 m) {
     b = b % m;
     uint64 result = 0;
     while (b > 0) {
-        if (b % 2 == 1) result = (result + a) % m;
-        a = (a + a) % m;   
+        if (b % 2 == 1) {
+            result = (result >= m - a) ? result - (m - a) : result + a;
+        }
+        a = (a >= m - a) ? a - (m - a) : a + a;
         b = b / 2;
     }
     return result;
@@ -70,6 +75,14 @@ long long extended_gcd(long long a, long long b, long long &s, long long &t) {
 
 // B4: inverse of a mod m in 0.....m-1.
 uint64 mod_inverse(uint64 a, uint64 m) {
+    if (m == 0) {
+        throw std::invalid_argument("modulus is zero");
+    }
+    if (m > (uint64)std::numeric_limits<long long>::max()) {
+        throw std::invalid_argument("modulus too large for the extended Euclidean step");
+    }
+    a = a % m;
+
     long long s, t;
     long long g = extended_gcd((long long)a, (long long)m, s, t);
     if (g != 1) {
@@ -107,6 +120,17 @@ void generate_keys(uint64 p, uint64 q, uint64 e, uint64 &n, uint64 &d) {
         throw std::invalid_argument("p and q must be different");
     }
 
+    const uint64 u64_max = std::numeric_limits<uint64>::max();
+    const uint64 ll_max = (uint64)std::numeric_limits<long long>::max();
+
+    // Reject sizes that would wrap n = p*q or phi = (p-1)(q-1).
+    if (p > u64_max / q) {
+        throw std::invalid_argument("p * q overflows 64 bits");
+    }
+    if (p - 1 > ll_max / (q - 1)) {
+        throw std::invalid_argument("(p - 1) * (q - 1) is too large for the extended Euclidean step");
+    }
+
     uint64 phi = (p - 1) * (q - 1);
 
     if (e <= 1 || e >= phi || gcd(e, phi) != 1) {
@@ -131,6 +155,7 @@ uint64 decrypt(uint64 C, uint64 n, uint64 d) {
 }
 
 // B8: largest k such that 2525...25 (k pairs) < n.
+// Capped at k = 9 so the comparison value (18 digits) still fits in uint64.
 int block_size(uint64 n) {
     uint64 z = 25;
     if (z >= n) {
@@ -146,9 +171,8 @@ int block_size(uint64 n) {
     return k;
 }
 
-// B8
-std::string encrypt_text(const std::string &text, uint64 n, uint64 e) {
-    int k = block_size(n);
+// B8: letters only, upper case.
+std::string clean_text(const std::string &text) {
     std::string letters;
     for (size_t i = 0; i < text.size(); i++) {
         unsigned char c = (unsigned char)text[i];
@@ -156,14 +180,31 @@ std::string encrypt_text(const std::string &text, uint64 n, uint64 e) {
             letters += (char)std::toupper(c);
         }
     }
+    return letters;
+}
+
+// B8: pad to a multiple of k and return the plaintext block numbers.
+std::vector<uint64> text_blocks(const std::string &text, uint64 n) {
+    int k = block_size(n);
+    std::string letters = clean_text(text);
     while (letters.size() % (size_t)k != 0) letters += 'X';
 
-    size_t width = std::to_string(n).length();
-    std::string out;
+    std::vector<uint64> blocks;
     for (size_t i = 0; i < letters.size(); i += (size_t)k) {
         uint64 M = 0;
         for (int j = 0; j < k; j++) M = M * 100 + (uint64)(letters[i + j] - 'A');
-        uint64 C = encrypt(M, n, e);
+        blocks.push_back(M);
+    }
+    return blocks;
+}
+
+// B8
+std::string encrypt_text(const std::string &text, uint64 n, uint64 e) {
+    std::vector<uint64> blocks = text_blocks(text, n);
+    size_t width = std::to_string(n).length();
+    std::string out;
+    for (size_t i = 0; i < blocks.size(); i++) {
+        uint64 C = encrypt(blocks[i], n, e);
         std::string s = std::to_string(C);
         while (s.length() < width) s = "0" + s;
         if (!out.empty()) out += " ";
@@ -177,14 +218,19 @@ std::string decrypt_text(const std::string &blocks, uint64 n, uint64 d) {
     std::string result;
     uint64 num = 0;
     bool have_digits = false;
+    const uint64 u64_max = std::numeric_limits<uint64>::max();
     for (size_t i = 0; i <= blocks.size(); i++) {
         bool at_end = (i == blocks.size());
         char c = at_end ? ' ' : blocks[i];
         if (c >= '0' && c <= '9') {
-            num = num * 10 + (uint64)(c - '0');
+            uint64 digit = (uint64)(c - '0');
+            if (num > (u64_max - digit) / 10) {
+                throw std::invalid_argument("ciphertext block overflows 64 bits");
+            }
+            num = num * 10 + digit;
             have_digits = true;
         } 
-        else if (c == ' ' || at_end) {
+        else if (std::isspace((unsigned char)c)) {
             if (have_digits) {
                 uint64 M = decrypt(num, n, d);
                 std::string group(k, 'A');
@@ -200,6 +246,9 @@ std::string decrypt_text(const std::string &blocks, uint64 n, uint64 d) {
             }
             num = 0;
             have_digits = false;
+        }
+        else {
+            throw std::invalid_argument("invalid character in ciphertext");
         }
     }
     return result;
