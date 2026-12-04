@@ -141,13 +141,13 @@ void generate_keys(uint64 p, uint64 q, uint64 e, uint64 &n, uint64 &d) {
 }
 
 // B7
-uint64 encrypt(uint64 M, uint64 n, uint64 e) {
-    if (M >= n) {
+uint64 encrypt(uint64 M, uint64 n, uint64 e) {            //c = M ^ e (mod n)
+    if (M >= n) {                      
         throw std::invalid_argument("message block must be less than n");
     }
     return mod_exp(M, e, n);
 }
-uint64 decrypt(uint64 C, uint64 n, uint64 d) {
+uint64 decrypt(uint64 C, uint64 n, uint64 d) {         // M = c ^ d (mod n)
     if (C >= n) {
         throw std::invalid_argument("ciphertext block must be less than n");
     }
@@ -194,7 +194,9 @@ std::vector<uint64> text_blocks(const std::string &text, uint64 n) {
     std::vector<uint64> blocks;
     for (size_t i = 0; i < letters.size(); i += (size_t)k) {
         uint64 M = 0;
-        for (int j = 0; j < k; j++) M = M * 100 + (uint64)(letters[i + j] - 'A');
+        for (int j = 0; j < k; j++) {
+            M = M * 100 + (uint64)(letters[i + j] - 'A');
+        }
         blocks.push_back(M);
     }
     return blocks;

@@ -35,7 +35,7 @@ int main() {
 
     std::string line;
     std::getline(std::cin, line);          // discard the rest of the input line
-    std::cout << "Message: ";
+    cout << "Message: ";
     std::getline(std::cin, line);
 
     // cleaned message (letters only, upper case)
